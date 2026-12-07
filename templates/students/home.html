@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Kumon Flow Tracker · {{ CENTRE_NAME }}{% endblock %}
+{% block body_class %}is-home{% endblock %}
+{% block page %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="centre-chip"><svg class="icon"><use href="#i-pin"/></svg>{{ CENTRE_NAME }}</p>
+      <h1>Kumon Flow Tracker</h1>
+      <p class="hero-lead">Record every Math and EFL class step in about a minute, then see how each student is doing by day, week and month.</p>
+      <div class="hero-actions">
+        <a class="btn btn-accent btn-lg" href="{% url 'student_find' %}?go=track"><svg class="icon"><use href="#i-track"/></svg>Track a student</a>
+        <a class="btn btn-ghost btn-lg" href="{% url 'student_add' %}"><svg class="icon"><use href="#i-add"/></svg>Add student</a>
+      </div>
+    </div>
+
+    <div class="sheet" aria-hidden="true">
+      <span class="sheet-tape"></span>
+      <div class="sheet-head"><span>Math class flow</span><span class="chip chip-math">Today</span></div>
+      <ul class="sheet-list">
+        <li class="is-ok" style="--i:0"><span class="tick"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Folder Collection</span></li>
+        <li class="is-ok" style="--i:1"><span class="tick"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Homework Submission</span></li>
+        <li class="is-na" style="--i:2"><span class="tick"><svg viewBox="0 0 24 24"><path pathLength="1" d="M6 12h12"/></svg></span><span>Homework Correction</span><span class="chip chip-na">N/A</span></li>
+        <li class="is-ok" style="--i:3"><span class="tick"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Classwork Completion</span></li>
+        <li class="is-miss" style="--i:4"><span class="tick"><svg viewBox="0 0 24 24"><path pathLength="1" d="M7 7l10 10M17 7L7 17"/></svg></span><span>Recording</span><span class="chip chip-miss">Missed</span></li>
+        <li class="is-ok" style="--i:5"><span class="tick"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Tools Keeping</span></li>
+      </ul>
+      <div class="sheet-foot"><div class="meter"><i></i></div><span>4 / 5 · 80.0%</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section how" id="how-it-works">
+  <div class="container">
+    <div class="section-head">
+      <h2>How it works</h2>
+      <p>Four steps from a new student to a clear report.<span class="hover-hint"> Hover over a step to see more.</span></p>
+    </div>
+    <div class="how-grid">
+      <article class="how-card">
+        <div class="how-num">1</div>
+        <h3>Add the student</h3>
+        <p>Enter the name, level and subject: Math, EFL or both.</p>
+        <div class="how-more"><div>
+          <p>Students enrolled in both subjects get a Math / EFL switch when you track them.</p>
+          <a href="{% url 'student_add' %}">Add a student</a>
+        </div></div>
+      </article>
+      <article class="how-card">
+        <div class="how-num">2</div>
+        <h3>Find them</h3>
+        <p>Type any part of the name to open the student’s profile.</p>
+        <div class="how-more"><div>
+          <p>The profile shows whether today’s class is recorded for each subject.</p>
+          <a href="{% url 'student_find' %}">Find a student</a>
+        </div></div>
+      </article>
+      <article class="how-card">
+        <div class="how-num">3</div>
+        <h3>Tick the class flow</h3>
+        <p>Pick the class date, tick each finished activity, mark conditional steps Required or N/A, then Save.</p>
+        <div class="how-more"><div>
+          <p>N/A steps are left out of the score, so nobody is marked down for a step that did not apply.</p>
+          <a href="{% url 'student_find' %}?go=track">Track a student</a>
+        </div></div>
+      </article>
+      <article class="how-card">
+        <div class="how-num">4</div>
+        <h3>Read the reports</h3>
+        <p>See daily, weekly and monthly flow, plus the activities missed most often.</p>
+        <div class="how-more"><div>
+          <p>Weekly reports show how many sessions are still missing. You can download everything as a CSV file.</p>
+          <a href="{% url 'student_find' %}?go=report">Open a report</a>
+        </div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section start">
+  <div class="container">
+    <div class="section-head">
+      <h2>What do you want to do?</h2>
+    </div>
+    <div class="start-grid">
+      <a class="start-tile" href="{% url 'student_add' %}">
+        <span class="start-ico"><svg class="icon"><use href="#i-add"/></svg></span>
+        <h3>Add student</h3>
+        <p>Register a new student with their level and subject.</p>
+      </a>
+      <a class="start-tile" href="{% url 'student_find' %}?go=track">
+        <span class="start-ico"><svg class="icon"><use href="#i-track"/></svg></span>
+        <h3>Track student</h3>
+        <p>Record today’s class flow, or fix an earlier date.</p>
+      </a>
+      <a class="start-tile" href="{% url 'student_find' %}?go=report">
+        <span class="start-ico"><svg class="icon"><use href="#i-report"/></svg></span>
+        <h3>Student report</h3>
+        <p>Check scores by day, week or month.</p>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

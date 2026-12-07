@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Track {{ student.full_name }} · Kumon Flow Tracker{% endblock %}
+{% block body_class %}has-savebar{% endblock %}
+{% block content %}
+<a href="{% url 'student_profile' student.pk %}" class="back"><svg class="icon"><use href="#i-left"/></svg>{{ student.full_name }}</a>
+<div class="page-head" style="margin-bottom:.9rem">
+  <div class="title-line"><h1>{{ student.full_name }}</h1><span class="chip chip-{{ subject }}">{{ subject_label }}</span></div>
+  <p>Tick each activity as the student finishes it.</p>
+</div>
+
+{% if toggles %}{% include "partials/subject_toggle.html" %}{% endif %}
+
+<form method="get" class="card datebar">
+  <input type="hidden" name="subject" value="{{ subject }}">
+  <label for="date"><svg class="icon"><use href="#i-calendar"/></svg>Class date</label>
+  <input type="date" id="date" name="date" value="{{ class_date|date:'Y-m-d' }}" class="form-control" onchange="this.form.submit()">
+</form>
+
+{% if session %}
+  <p class="note"><svg class="icon"><use href="#i-info"/></svg>Editing the saved {{ subject_label }} record for {{ class_date|date:"d M Y" }}.</p>
+{% else %}
+  <p class="note note-new"><svg class="icon"><use href="#i-info"/></svg>New {{ subject_label }} record for {{ class_date|date:"d M Y" }}.</p>
+{% endif %}
+
+{% if not rows %}
+  <p class="note note-error" style="margin-top:1rem">No activity templates found. Run <code>python manage.py seed_activities</code>.</p>
+{% else %}
+<form method="post" id="track-form">
+  {% csrf_token %}
+  <input type="hidden" name="subject" value="{{ subject }}">
+  <input type="hidden" name="date" value="{{ class_date|date:'Y-m-d' }}">
+
+  <div class="steps">
+  {% for row in rows %}
+  <article class="step {% if row.t.is_conditional %}is-conditional{% endif %}" data-conditional="{% if row.t.is_conditional %}1{% else %}0{% endif %}">
+    <div class="step-top">
+      <span class="step-no">{{ forloop.counter }}</span>
+      <h2 class="step-name">{{ row.t.name }}</h2>
+      {% if row.t.is_conditional %}<span class="chip chip-flex">Can be N/A</span>{% endif %}
+    </div>
+
+    {% if row.t.is_conditional %}
+    <div class="seg mode-switch" role="group" aria-label="Required or N/A">
+      <input type="radio" class="btn-check mode-radio" name="mode_{{ row.t.id }}" id="req_{{ row.t.id }}" value="required" {% if row.mode == "required" %}checked{% endif %}>
+      <label for="req_{{ row.t.id }}">Required</label>
+      <input type="radio" class="btn-check mode-radio" name="mode_{{ row.t.id }}" id="na_{{ row.t.id }}" value="na" {% if row.mode == "na" %}checked{% endif %}>
+      <label for="na_{{ row.t.id }}">N/A</label>
+    </div>
+    {% endif %}
+
+    <div class="done-wrap" {% if row.mode == "na" %}hidden{% endif %}>
+      <label class="done-row">
+        <input type="checkbox" class="done-box" name="done_{{ row.t.id }}" {% if row.done %}checked{% endif %}>
+        <span class="done-ui"><svg class="icon"><use href="#i-check"/></svg></span>
+        <span>Completed</span>
+      </label>
+    </div>
+    {% if row.t.is_conditional %}<p class="na-note" {% if row.mode != "na" %}hidden{% endif %}>Marked N/A. This step is not counted in the score.</p>{% endif %}
+  </article>
+  {% endfor %}
+  </div>
+
+  <div class="save-bar">
+    <div class="progress" role="progressbar" aria-label="Completed activities" aria-valuemin="0" aria-valuemax="100"><i id="live-bar"></i></div>
+    <div class="container save-inner">
+      <div>
+        <div id="live-score">–</div>
+        <div id="live-na"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg"><svg class="icon"><use href="#i-check"/></svg>Save</button>
+    </div>
+  </div>
+</form>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/track.js' %}"></script>{% endblock %}

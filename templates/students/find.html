@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load flowtags %}
+{% block title %}{{ page_title }} · Kumon Flow Tracker{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ page_title }}</h1>
+  <p>{{ page_hint }}</p>
+</div>
+
+<form method="get" class="search" role="search">
+  {% if go %}<input type="hidden" name="go" value="{{ go }}">{% endif %}
+  <svg class="icon"><use href="#i-search"/></svg>
+  <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search by name" aria-label="Search by name" autofocus autocomplete="off">
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+{% if students %}
+  <p class="result-count">{{ students|length }} student{{ students|length|pluralize }}{% if q %} matching “{{ q }}”{% endif %}</p>
+  <div class="student-list">
+    {% for s in students %}
+      <a class="card student-card" href="{{ s.target_url }}">
+        <span class="avatar avatar-{{ s.enrolled_subjects }}">{{ s.full_name|initial }}</span>
+        <span class="student-main">
+          <span class="student-name">{{ s.full_name }}</span><br>
+          <span class="student-meta">Level {{ s.level }}</span>
+        </span>
+        <span class="student-side">
+          {% include "partials/subject_chip.html" with student=s %}
+          <span class="student-go"><span>{{ s.action }}</span><svg class="icon"><use href="#i-chev"/></svg></span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty">
+    <span class="empty-ico"><svg class="icon"><use href="#i-search"/></svg></span>
+    <h2>No students found{% if q %} for “{{ q }}”{% endif %}</h2>
+    <p>Check the spelling or search with fewer letters. If the student is new, add them first.</p>
+    <a class="btn btn-primary" href="{% url 'student_add' %}"><svg class="icon"><use href="#i-add"/></svg>Add student</a>
+  </div>
+{% endif %}
+{% endblock %}

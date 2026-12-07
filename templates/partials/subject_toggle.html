@@ -1,0 +1,5 @@
+<div class="seg" role="group" aria-label="Subject">
+  {% for t in toggles %}
+    <a href="{{ t.url }}" class="seg-item {% if t.active %}is-active{% endif %}"{% if t.active %} aria-current="true"{% endif %}>{{ t.label }}</a>
+  {% endfor %}
+</div>

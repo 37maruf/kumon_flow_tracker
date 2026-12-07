@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load flowtags %}
+{% block title %}{{ student.full_name }} · Kumon Flow Tracker{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'student_find' %}"><svg class="icon"><use href="#i-left"/></svg>All students</a>
+
+<section class="card profile-top" style="margin-top:.6rem">
+  <span class="avatar avatar-lg avatar-{{ student.enrolled_subjects }}">{{ student.full_name|initial }}</span>
+  <div class="grow">
+    <h1>{{ student.full_name }}</h1>
+    <div class="meta"><span>Level {{ student.level }}</span>{% include "partials/subject_chip.html" %}</div>
+  </div>
+  <a class="btn btn-soft btn-sm" href="{% url 'student_edit' student.pk %}"><svg class="icon"><use href="#i-edit"/></svg>Edit</a>
+</section>
+
+<h2 class="section-title"><svg class="icon"><use href="#i-calendar"/></svg>Today, {{ today|date:"d M Y" }}</h2>
+<div class="panels">
+  {% for p in panels %}
+  <section class="card panel">
+    <header class="panel-head">
+      <h2>{{ p.label }}</h2>
+      {% if p.recorded_today %}<span class="chip chip-ok">Recorded today</span>{% else %}<span class="chip chip-warn">Not recorded today</span>{% endif %}
+    </header>
+    {% if p.latest %}
+      <div class="latest">
+        <span class="latest-date">Latest record, {{ p.latest.class_date|date:"D, d M Y" }}</span>
+        <span class="latest-score">{% if p.latest_score.pct is None %}–{% else %}{{ p.latest_score.pct|floatformat:1 }}%{% endif %} <small>{{ p.latest_score.completed }} of {{ p.latest_score.applicable }} completed</small></span>
+        <div class="meter tone-{{ p.latest_score.pct|tone }}"><i style="width:{{ p.latest_score.pct|css_pct }}%"></i></div>
+      </div>
+    {% else %}
+      <div class="latest"><span class="latest-date">No records yet. Track the first class to start the history.</span></div>
+    {% endif %}
+    <div class="panel-actions">
+      <a class="btn btn-primary btn-lg" href="{{ p.track_url }}"><svg class="icon"><use href="#i-track"/></svg>Track {{ p.label }} for {% if p.track_date == today %}today{% else %}{{ p.track_date|date:"d M" }}{% endif %}</a>
+      <a class="btn btn-outline" href="{{ p.report_url }}"><svg class="icon"><use href="#i-report"/></svg>{{ p.label }} reports</a>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

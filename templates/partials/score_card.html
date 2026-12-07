@@ -1,0 +1,10 @@
+{% load flowtags %}
+<section class="card score-card tone-{{ score.pct|tone }}">
+  {% if caption %}<p class="score-caption">{{ caption }}</p>{% endif %}
+  <div class="score-main">
+    <span class="score-pct">{% if score.pct is None %}–{% else %}{{ score.pct|floatformat:1 }}%{% endif %}</span>
+    <span class="score-detail">{{ score.completed }} of {{ score.applicable }} activities completed</span>
+  </div>
+  <div class="meter tone-{{ score.pct|tone }}" role="img" aria-label="Score"><i style="width:{{ score.pct|css_pct }}%"></i></div>
+  <p class="score-na">{{ score.na_label }} (not counted in the score)</p>
+</section>

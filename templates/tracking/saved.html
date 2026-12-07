@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Tracked successfully · Kumon Flow Tracker{% endblock %}
+{% block content %}
+<section class="card done-card">
+  <span class="done-badge"><svg class="icon"><use href="#i-check"/></svg></span>
+  <h1>Tracked successfully</h1>
+  <p class="done-sub">{{ student.full_name }}, {{ subject_label }}, {{ class_date|date:"D, d M Y" }}</p>
+</section>
+
+{% include "partials/score_card.html" with score=score %}
+
+<div class="done-actions">
+  <a class="btn btn-primary btn-lg btn-block" href="{{ list_url }}"><svg class="icon"><use href="#i-left"/></svg>Back to student list</a>
+  <a class="btn btn-outline btn-block" href="{{ edit_url }}"><svg class="icon"><use href="#i-edit"/></svg>Edit this record</a>
+  <a class="btn btn-soft btn-block" href="{{ report_url }}"><svg class="icon"><use href="#i-report"/></svg>View report</a>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load flowtags %}
+{% block title %}Reports · {{ student.full_name }} · Kumon Flow Tracker{% endblock %}
+{% block content %}
+<a href="{% url 'student_profile' student.pk %}" class="back"><svg class="icon"><use href="#i-left"/></svg>{{ student.full_name }}</a>
+<div class="page-head" style="margin-bottom:.9rem">
+  <div class="title-line"><h1>{{ student.full_name }}</h1><span class="chip chip-{{ subject }}">{{ subject_label }}</span></div>
+  <p>Student report</p>
+</div>
+
+{% if toggles %}{% include "partials/subject_toggle.html" %}<div style="height:.7rem"></div>{% endif %}
+
+<div class="seg seg-4" role="tablist" aria-label="Report type">
+  {% for t in tabs %}<a class="seg-item {% if t.active %}is-active{% endif %}" href="{{ t.url }}"{% if t.active %} aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}
+</div>
+
+{% if rtype != "missed" %}
+<nav class="period" aria-label="Change period">
+  {% if prev_url %}<a class="btn icon-btn" href="{{ prev_url }}" aria-label="Previous"><svg class="icon icon-lg"><use href="#i-left"/></svg></a>{% else %}<span class="spacer"></span>{% endif %}
+  <div class="period-title">{{ data.title }}</div>
+  {% if next_url %}<a class="btn icon-btn" href="{{ next_url }}" aria-label="Next"><svg class="icon icon-lg"><use href="#i-chev"/></svg></a>{% else %}<span class="spacer"></span>{% endif %}
+</nav>
+{% else %}<div style="height:1.1rem"></div>{% endif %}
+
+{% if rtype == "daily" %}
+  {% if data.session %}
+    {% include "partials/score_card.html" with score=data.score %}
+    <div class="list">
+      {% for r in data.rows %}
+        <div class="card row">
+          <span class="row-main"><span class="step-no">{{ forloop.counter }}</span><span>{{ r.name }}</span></span>
+          {% if r.status == "completed" %}<span class="chip chip-ok">Completed</span>
+          {% elif r.status == "missed" %}<span class="chip chip-miss">Missed</span>
+          {% else %}<span class="chip chip-na">N/A</span>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <a class="btn btn-outline btn-block" style="margin-top:1rem" href="{{ track_url }}"><svg class="icon"><use href="#i-edit"/></svg>Edit this record</a>
+  {% else %}
+    <div class="card empty">
+      <span class="empty-ico"><svg class="icon"><use href="#i-track"/></svg></span>
+      <h2>No {{ subject_label }} record for this date</h2>
+      <p>Nothing was saved for {{ day|date:"d M Y" }}. You can record it now.</p>
+      <a class="btn btn-primary" href="{{ track_url }}"><svg class="icon"><use href="#i-track"/></svg>Record it now</a>
+    </div>
+  {% endif %}
+
+{% elif rtype == "weekly" %}
+  <p class="note {% if data.missing %}note-new{% endif %}" style="margin-bottom:1rem"><svg class="icon"><use href="#i-info"/></svg><span>{{ data.recorded }} of {{ data.expected }} sessions recorded{% if data.missing %}. {{ data.missing }} still missing this week.{% endif %}</span></p>
+  {% include "partials/score_card.html" with score=data.score caption="Weekly total: all completed ÷ all applicable" %}
+  <div class="list">
+    {% for i in data.items %}
+      <a class="card row" href="{% url 'report' student.pk %}?subject={{ subject }}&type=daily&date={{ i.session.class_date|date:'Y-m-d' }}">
+        <span><span class="row-date">{{ i.session.class_date|date:"D, d M" }}</span><br><span class="row-sub">{{ i.score.na_label }}</span></span>
+        <span class="row-score"><span>{% if i.score.pct is None %}–{% else %}{{ i.score.pct|floatformat:1 }}%{% endif %}</span><span class="meter tone-{{ i.score.pct|tone }}"><i style="width:{{ i.score.pct|css_pct }}%"></i></span></span>
+      </a>
+    {% endfor %}
+    {% if data.missing %}<div class="card row row-miss">{{ data.missing }} session{{ data.missing|pluralize }} not recorded</div>{% endif %}
+  </div>
+
+{% elif rtype == "monthly" %}
+  {% include "partials/score_card.html" with score=data.score caption="Monthly total" %}
+  <div class="list">
+    {% for i in data.items %}
+      <a class="card row" href="{% url 'report' student.pk %}?subject={{ subject }}&type=daily&date={{ i.session.class_date|date:'Y-m-d' }}">
+        <span class="row-date">{{ i.session.class_date|date:"D, d M" }}</span>
+        <span class="row-score"><span>{% if i.score.pct is None %}–{% else %}{{ i.score.pct|floatformat:1 }}%{% endif %}</span><span class="meter tone-{{ i.score.pct|tone }}"><i style="width:{{ i.score.pct|css_pct }}%"></i></span></span>
+      </a>
+    {% empty %}
+      <p class="note note-new">No sessions saved this month.</p>
+    {% endfor %}
+  </div>
+  {% if data.missed %}
+    <h2 class="section-title" style="margin-top:1.75rem">Activities missed most this month</h2>
+    <div class="list">
+      {% for m in data.missed %}
+        <div class="card row"><span class="row-main">{{ m.name }}</span><span class="chip chip-miss">{{ m.count }} missed</span></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+{% else %}
+  <p class="lede">Activities ranked by number of Missed marks across {{ data.session_count }} saved session{{ data.session_count|pluralize }}. N/A never counts.</p>
+  <div class="list">
+    {% for m in data.missed %}
+      <div class="card rank">
+        <span class="step-no">{{ forloop.counter }}</span>
+        <div class="rank-body"><span>{{ m.name }}</span><progress class="rank-bar" value="{{ m.count }}" max="{{ data.missed.0.count }}"></progress></div>
+        <span class="chip chip-miss">{{ m.count }} missed</span>
+      </div>
+    {% empty %}
+      <p class="msg msg-success"><svg class="icon"><use href="#i-check"/></svg><span>Nothing has been missed yet.</span></p>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="download"><a class="btn btn-soft" href="{{ export_url }}"><svg class="icon"><use href="#i-download"/></svg>Download CSV for {{ student.full_name }}</a></div>
+{% endblock %}
