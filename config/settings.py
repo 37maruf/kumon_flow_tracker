@@ -132,6 +132,9 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 
+# Serve files straight from static/ so the site is styled on Vercel even if collectstatic did not run.
+WHITENOISE_USE_FINDERS = True
+
 # Messages are kept in a cookie: no sessions or login tables are needed in v1.
 MESSAGE_STORAGE = "django.contrib.messages.storage.cookie.CookieStorage"
 
