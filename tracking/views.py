@@ -1,15 +1,13 @@
-from datetime import date
-
 from django.contrib import messages
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.dateparse import parse_date
 
-from students.models import SUBJECT_LABELS, Student
+from students.models import Student
 
 from .dates import next_track_date
+from .flows import FLOW, FLOW_LABEL, sync_templates
 from .models import ActivityTemplate, ClassSession, SessionActivity
 from .scoring import COMPLETED, MISSED, NOT_APPLICABLE, score_session
 
@@ -22,29 +20,32 @@ def _date_or_default(value, default):
     return parsed or default
 
 
-def track(request, pk):
-    student = get_object_or_404(Student, pk=pk, is_active=True)
-    subjects = student.subject_list()
+def _flow_templates():
+    qs = ActivityTemplate.objects.filter(subject=FLOW, is_active=True).order_by("display_order")
+    templates = list(qs)
+    if not templates:
+        # First use after the v1.2 update: create the 13 steps so nothing needs running by hand.
+        sync_templates()
+        templates = list(qs.all())
+    return templates
 
-    subject = request.POST.get("subject") or request.GET.get("subject")
-    if len(subjects) == 1:
-        subject = subjects[0]  # Math-only / EFL-only: selected automatically
-    if subject not in subjects:
-        return redirect("student_profile", pk=student.pk)  # "Both" student must pick a subject
+
+def track(request, pk):
+    """One universal Kumon flow per student per date. Any ?subject= in old links is ignored."""
+    student = get_object_or_404(Student, pk=pk, is_active=True)
+    subject = FLOW
 
     # No date given: open a new record for the next date that has none (today if today is still free).
     class_date = _date_or_default(
         request.POST.get("date") or request.GET.get("date"), next_track_date(student, subject)
     )
-    templates = list(
-        ActivityTemplate.objects.filter(subject=subject, is_active=True).order_by("display_order")
-    )
+    templates = _flow_templates()
     session = ClassSession.objects.filter(student=student, subject=subject, class_date=class_date).first()
     existing = {}
     if session:
         existing = {a.activity_template_id: a for a in session.activities.all()}
 
-    here = f"{reverse('track', args=[student.pk])}?subject={subject}&date={class_date.isoformat()}"
+    here = f"{reverse('track', args=[student.pk])}?date={class_date.isoformat()}"
 
     if request.method == "POST":
         if not templates:
@@ -82,12 +83,12 @@ def track(request, pk):
             {
                 "student": student,
                 "subject": subject,
-                "subject_label": SUBJECT_LABELS[subject],
+                "subject_label": FLOW_LABEL,
                 "class_date": class_date,
                 "score": score_session(session),
                 "list_url": f"{reverse('student_find')}?go=track",
                 "edit_url": here,
-                "report_url": f"{reverse('report', args=[student.pk])}?subject={subject}&type=daily&date={class_date.isoformat()}",
+                "report_url": f"{reverse('report', args=[student.pk])}?type=daily&date={class_date.isoformat()}",
             },
         )
 
@@ -103,25 +104,17 @@ def track(request, pk):
             }
         )
 
-    toggles = [
-        {
-            "label": SUBJECT_LABELS[s],
-            "active": s == subject,
-            "url": f"{reverse('track', args=[student.pk])}?subject={s}&date={class_date.isoformat()}",
-        }
-        for s in subjects
-    ]
     return render(
         request,
         "tracking/track.html",
         {
             "student": student,
             "subject": subject,
-            "subject_label": SUBJECT_LABELS[subject],
+            "subject_label": FLOW_LABEL,
             "class_date": class_date,
             "rows": rows,
             "session": session,
-            "toggles": toggles if student.is_both else None,
-            "report_url": f"{reverse('report', args=[student.pk])}?subject={subject}",
+            "toggles": None,
+            "report_url": reverse("report", args=[student.pk]),
         },
     )

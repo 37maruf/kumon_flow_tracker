@@ -1,7 +1,7 @@
-# Kumon Flow Tracker (v1.1)
+# Kumon Flow Tracker (v1.2)
 
 Mobile-friendly Django site for teachers at BRAC Kumon Baridhara J Block to record
-Math / EFL activity completion and view flow reports. No login, roles or admin (V1 rule).
+each student's Kumon class flow (one universal 13-step flow) and view flow reports. No login, roles or admin (V1 rule).
 
 ## Quick start (local, PostgreSQL)
 
@@ -22,19 +22,24 @@ No PostgreSQL yet? Put `USE_SQLITE=1` in `.env` (only allowed when `DEBUG=True`)
 
 ## Demo data
 
-`python manage.py seed_demo` creates 8 students (Math, EFL and Both), with Math and EFL
-sessions for the Both students, a mix of N/A conditional steps, deliberately missing
-sessions (to see "1 of 2 sessions recorded"), and a missed-step pattern.
+`python manage.py seed_demo` creates 8 students with a mix of N/A conditional steps,
+deliberately missing sessions (to see "1 of 2 sessions recorded"), and a missed-step pattern.
 `python manage.py seed_demo --reset` wipes all students/sessions first.
 Try searching "ayman" or "sadik".
 
-Production data: run only `python manage.py seed_activities` (creates the 22 activity
-templates) and do **not** run `seed_demo`.
+Production data: run only `python manage.py seed_activities` (creates the 13 activity
+templates) and do **not** run `seed_demo`. The tracker also creates them automatically the
+first time it opens, so a fresh deploy works even before this command is run.
 
 ## Activity names / flows
 
 Edit `tracking/flows.py`, then `python manage.py seed_activities`. Old sessions keep the
-name they were saved with. Math step 4 is a normal always-required step (confirmed by centre).
+name they were saved with.
+
+Since v1.2 there is one universal flow per student (no Math/EFL split) and students are added
+by name only. Required steps (3, 5, 6, 10) can be marked N/A and are then left out of the score.
+Records saved before v1.2 under Math or EFL are kept and remain viewable (read-only) from the
+student's report page and in the CSV export.
 
 ## Settings worth knowing
 

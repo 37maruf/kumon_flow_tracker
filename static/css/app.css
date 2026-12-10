@@ -100,6 +100,7 @@ a { color: var(--indigo); }
 .chip-math { background: #e6eaff; color: #2b3ab8; }
 .chip-efl { background: #dcf4ee; color: #0b6b5d; }
 .chip-both { background: #fff0c2; color: #7a5200; }
+.chip-flow { background: #e6eaff; color: #2b3ab8; }
 .chip-flex { background: #f0f1f8; color: var(--ink-2); font-weight: 600; }
 .chip-ok { background: var(--mint-tint); color: var(--mint-d); }
 .chip-miss { background: var(--coral-tint); color: #b3232c; }

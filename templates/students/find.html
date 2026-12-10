@@ -19,13 +19,11 @@
   <div class="student-list">
     {% for s in students %}
       <a class="card student-card" href="{{ s.target_url }}">
-        <span class="avatar avatar-{{ s.enrolled_subjects }}">{{ s.full_name|initial }}</span>
+        <span class="avatar">{{ s.full_name|initial }}</span>
         <span class="student-main">
-          <span class="student-name">{{ s.full_name }}</span><br>
-          <span class="student-meta">Level {{ s.level }}</span>
+          <span class="student-name">{{ s.full_name }}</span>
         </span>
         <span class="student-side">
-          {% include "partials/subject_chip.html" with student=s %}
           <span class="student-go"><span>{{ s.action }}</span><svg class="icon"><use href="#i-chev"/></svg></span>
         </span>
       </a>

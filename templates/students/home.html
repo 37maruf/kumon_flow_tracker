@@ -7,7 +7,7 @@
     <div class="hero-copy">
       <p class="centre-chip"><svg class="icon"><use href="#i-pin"/></svg>{{ CENTRE_NAME }}</p>
       <h1>Kumon Flow Tracker</h1>
-      <p class="hero-lead">Record every Math and EFL class step in about a minute, then see how each student is doing by day, week and month.</p>
+      <p class="hero-lead">Record every student’s Kumon class flow in about a minute, then see how each student is doing by day, week and month.</p>
       <div class="hero-actions">
         <a class="btn btn-accent btn-lg" href="{% url 'student_find' %}?go=track"><svg class="icon"><use href="#i-track"/></svg>Track a student</a>
         <a class="btn btn-ghost btn-lg" href="{% url 'student_add' %}"><svg class="icon"><use href="#i-add"/></svg>Add student</a>
@@ -16,7 +16,7 @@
 
     <div class="sheet" aria-hidden="true">
       <span class="sheet-tape"></span>
-      <div class="sheet-head"><span>Math class flow</span><span class="chip chip-math">Today</span></div>
+      <div class="sheet-head"><span>Kumon class flow</span><span class="chip chip-flow">Today</span></div>
       <ul class="sheet-list">
         <li class="is-ok" style="--i:0"><span class="tick"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Folder Collection</span></li>
         <li class="is-ok" style="--i:1"><span class="tick"><svg viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Homework Submission</span></li>
@@ -40,9 +40,9 @@
       <article class="how-card">
         <div class="how-num">1</div>
         <h3>Add the student</h3>
-        <p>Enter the name, level and subject: Math, EFL or both.</p>
+        <p>Enter the student’s name. That’s all you need.</p>
         <div class="how-more"><div>
-          <p>Students enrolled in both subjects get a Math / EFL switch when you track them.</p>
+          <p>Every student follows the same 13-step Kumon flow.</p>
           <a href="{% url 'student_add' %}">Add a student</a>
         </div></div>
       </article>
@@ -51,7 +51,7 @@
         <h3>Find them</h3>
         <p>Type any part of the name to open the student’s profile.</p>
         <div class="how-more"><div>
-          <p>The profile shows whether today’s class is recorded for each subject.</p>
+          <p>The profile shows whether today’s class is recorded.</p>
           <a href="{% url 'student_find' %}">Find a student</a>
         </div></div>
       </article>
@@ -86,7 +86,7 @@
       <a class="start-tile" href="{% url 'student_add' %}">
         <span class="start-ico"><svg class="icon"><use href="#i-add"/></svg></span>
         <h3>Add student</h3>
-        <p>Register a new student with their level and subject.</p>
+        <p>Register a new student by name.</p>
       </a>
       <a class="start-tile" href="{% url 'student_find' %}?go=track">
         <span class="start-ico"><svg class="icon"><use href="#i-track"/></svg></span>

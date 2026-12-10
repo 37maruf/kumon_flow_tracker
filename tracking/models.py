@@ -4,9 +4,10 @@ from students.models import Student
 
 
 class ActivityTemplate(models.Model):
-    SUBJECT_CHOICES = [("math", "Math"), ("efl", "EFL")]
+    # "flow" = the universal Kumon flow (v1.2+). "math"/"efl" only exist on old records.
+    SUBJECT_CHOICES = [("flow", "Kumon flow"), ("math", "Math (old)"), ("efl", "EFL (old)")]
 
-    subject = models.CharField(max_length=4, choices=SUBJECT_CHOICES)
+    subject = models.CharField(max_length=4, choices=SUBJECT_CHOICES, default="flow")
     name = models.CharField(max_length=150)
     display_order = models.PositiveSmallIntegerField()
     is_conditional = models.BooleanField(default=False)
@@ -20,10 +21,10 @@ class ActivityTemplate(models.Model):
 
 
 class ClassSession(models.Model):
-    """One class record: one student + one subject + one date."""
+    """One class record: one student + one date (subject is "flow"; "math"/"efl" only on old records)."""
 
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="sessions")
-    subject = models.CharField(max_length=4, choices=ActivityTemplate.SUBJECT_CHOICES)
+    subject = models.CharField(max_length=4, choices=ActivityTemplate.SUBJECT_CHOICES, default="flow")
     class_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -43,7 +44,7 @@ class ClassSession(models.Model):
         from django.core.exceptions import ValidationError
 
         if self.subject not in self.student.subject_list():
-            raise ValidationError("This student is not enrolled in that subject.")
+            raise ValidationError("New records must use the universal Kumon flow.")
 
 
 class SessionActivity(models.Model):

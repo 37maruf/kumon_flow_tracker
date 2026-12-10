@@ -6,18 +6,19 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from students.models import Student
+from tracking.flows import FLOW
 from tracking.models import ActivityTemplate, ClassSession, SessionActivity
 
 DEMO_STUDENTS = [
-    # name, level, subjects, reliability (chance an applicable step is completed)
-    ("Ayman Sadik", "4A", "both", 0.90),
-    ("Nabila Rahman", "3A", "math", 0.95),
-    ("Tahsin Ahmed", "5A", "efl", 0.78),
-    ("Farhan Karim", "2A", "both", 0.65),
-    ("Maliha Chowdhury", "6A", "math", 0.85),
-    ("Sadia Khan", "A", "efl", 0.92),
-    ("Zayan Hossain", "B", "both", 0.80),
-    ("Anika Tabassum", "1A", "math", 0.72),
+    # name, reliability (chance an applicable step is completed)
+    ("Ayman Sadik", 0.90),
+    ("Nabila Rahman", 0.95),
+    ("Tahsin Ahmed", 0.78),
+    ("Farhan Karim", 0.65),
+    ("Maliha Chowdhury", 0.85),
+    ("Sadia Khan", 0.92),
+    ("Zayan Hossain", 0.80),
+    ("Anika Tabassum", 0.72),
 ]
 CLASS_WEEKDAYS = (0, 3)  # Monday and Thursday in the demo
 WEEKS_BACK = 6
@@ -39,14 +40,11 @@ class Command(BaseCommand):
         rng = random.Random(2026)
         today = timezone.localdate()
         templates = {
-            s: list(ActivityTemplate.objects.filter(subject=s, is_active=True).order_by("display_order"))
-            for s in ("math", "efl")
+            FLOW: list(ActivityTemplate.objects.filter(subject=FLOW, is_active=True).order_by("display_order"))
         }
         created_sessions = 0
-        for name, level, subjects, reliability in DEMO_STUDENTS:
-            student, _ = Student.objects.get_or_create(
-                full_name=name, defaults={"level": level, "enrolled_subjects": subjects}
-            )
+        for name, reliability in DEMO_STUDENTS:
+            student, _ = Student.objects.get_or_create(full_name=name)
             for subject in student.subject_list():
                 for offset in range(WEEKS_BACK * 7, -1, -1):
                     day = today - timedelta(days=offset)

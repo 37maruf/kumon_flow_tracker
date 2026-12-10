@@ -6,8 +6,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
-from students.models import SUBJECT_LABELS, Student
-from tracking.models import SessionActivity
+from students.models import Student
+from tracking.flows import FLOW, SUBJECT_LABELS
+from tracking.models import ClassSession, SessionActivity
 
 from . import services
 
@@ -16,10 +17,14 @@ REPORT_TYPES = [("daily", "Daily"), ("weekly", "Weekly"), ("monthly", "Monthly")
 
 def report(request, pk):
     student = get_object_or_404(Student, pk=pk, is_active=True)
-    subjects = student.subject_list()
+    # Universal flow first; old Math/EFL records (before v1.2) stay viewable if this student has any.
+    legacy = set(
+        ClassSession.objects.filter(student=student).exclude(subject=FLOW).values_list("subject", flat=True)
+    )
+    subjects = [FLOW] + [s for s in ("math", "efl") if s in legacy]
     subject = request.GET.get("subject")
-    if len(subjects) == 1 or subject not in subjects:
-        subject = subjects[0]
+    if subject not in subjects:
+        subject = FLOW
     rtype = request.GET.get("type", "weekly")
     if rtype not in dict(REPORT_TYPES):
         rtype = "weekly"
@@ -46,17 +51,18 @@ def report(request, pk):
     ctx = {
         "student": student,
         "subject": subject,
-        "subject_label": SUBJECT_LABELS[subject],
+        "subject_label": SUBJECT_LABELS.get(subject, subject),
         "rtype": rtype,
         "day": day,
         "data": data,
         "toggles": [{"label": SUBJECT_LABELS[s], "active": s == subject, "url": url(subject=s)} for s in subjects]
-        if student.is_both
+        if len(subjects) > 1
         else None,
         "tabs": [{"label": label, "active": key == rtype, "url": url(type=key)} for key, label in REPORT_TYPES],
         "prev_url": url(date=data["prev"].isoformat()) if "prev" in data else None,
         "next_url": url(date=data["next"].isoformat()) if "next" in data else None,
-        "track_url": f"{reverse('track', args=[student.pk])}?subject={subject}&date={day.isoformat()}",
+        "track_url": f"{reverse('track', args=[student.pk])}?date={day.isoformat()}",
+        "is_legacy": subject != FLOW,
         "export_url": f"{reverse('export_csv')}?student={student.pk}",
     }
     return render(request, "reports/report.html", ctx)

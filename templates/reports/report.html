@@ -9,6 +9,7 @@
 </div>
 
 {% if toggles %}{% include "partials/subject_toggle.html" %}<div style="height:.7rem"></div>{% endif %}
+{% if is_legacy %}<p class="note" style="margin-bottom:.9rem"><svg class="icon"><use href="#i-info"/></svg><span>Old {{ subject_label }} records from before the single Kumon flow. View only.</span></p>{% endif %}
 
 <div class="seg seg-4" role="tablist" aria-label="Report type">
   {% for t in tabs %}<a class="seg-item {% if t.active %}is-active{% endif %}" href="{{ t.url }}"{% if t.active %} aria-current="page"{% endif %}>{{ t.label }}</a>{% endfor %}
@@ -35,13 +36,13 @@
         </div>
       {% endfor %}
     </div>
-    <a class="btn btn-outline btn-block" style="margin-top:1rem" href="{{ track_url }}"><svg class="icon"><use href="#i-edit"/></svg>Edit this record</a>
+    {% if not is_legacy %}<a class="btn btn-outline btn-block" style="margin-top:1rem" href="{{ track_url }}"><svg class="icon"><use href="#i-edit"/></svg>Edit this record</a>{% endif %}
   {% else %}
     <div class="card empty">
       <span class="empty-ico"><svg class="icon"><use href="#i-track"/></svg></span>
       <h2>No {{ subject_label }} record for this date</h2>
-      <p>Nothing was saved for {{ day|date:"d M Y" }}. You can record it now.</p>
-      <a class="btn btn-primary" href="{{ track_url }}"><svg class="icon"><use href="#i-track"/></svg>Record it now</a>
+      {% if is_legacy %}<p>Nothing was saved for {{ day|date:"d M Y" }}.</p>{% else %}<p>Nothing was saved for {{ day|date:"d M Y" }}. You can record it now.</p>
+      <a class="btn btn-primary" href="{{ track_url }}"><svg class="icon"><use href="#i-track"/></svg>Record it now</a>{% endif %}
     </div>
   {% endif %}
 
