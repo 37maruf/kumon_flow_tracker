@@ -8,3 +8,8 @@ staticfiles/
 exports/
 *.csv
 .vercel/
+
+# Student data files (personal data) - never commit
+*.xlsx
+*.xls
+*.xlsm
