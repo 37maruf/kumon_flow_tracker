@@ -38,8 +38,8 @@ name they were saved with.
 
 Since v1.2 there is one universal flow per student (no Math/EFL split) and students are added
 by name only. Required steps (3, 5, 6, 10) can be marked N/A and are then left out of the score.
-Records saved before v1.2 under Math or EFL are kept and remain viewable (read-only) from the
-student's report page and in the CSV export.
+Records saved before v1.2 under Math or EFL are kept in the database and in the CSV export,
+but reports show only the Kumon flow.
 
 ## Settings worth knowing
 

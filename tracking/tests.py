@@ -154,21 +154,16 @@ class LegacyDataTests(TestCase):
         for go in ("", "track", "report"):
             self.assertEqual(self.client.get(reverse("student_find"), {"go": go}).status_code, 200)
 
-    def test_old_records_viewable_in_report(self):
+    def test_reports_show_only_kumon_flow(self):
         url = reverse("report", args=[self.st.pk])
-        r = self.client.get(url)
-        self.assertContains(r, "Math (old)")
         for rtype in ("daily", "weekly", "monthly", "missed"):
+            # Old ?subject=math links still load, but only the Kumon flow is shown.
             r = self.client.get(url, {"subject": "math", "type": rtype, "date": "2026-11-03"})
             self.assertEqual(r.status_code, 200)
-        r = self.client.get(url, {"subject": "math", "type": "daily", "date": "2026-11-03"})
-        self.assertContains(r, "View only")
-        self.assertNotContains(r, "Edit this record")
-
-    def test_new_student_has_no_legacy_toggle(self):
-        st = Student.objects.create(full_name="Brand New")
-        r = self.client.get(reverse("report", args=[st.pk]))
-        self.assertNotContains(r, "Math (old)")
+            self.assertNotContains(r, "Math (old)")
+            self.assertNotContains(r, "EFL (old)")
+        r = self.client.get(url, {"type": "weekly", "date": "2026-11-03"})
+        self.assertContains(r, "0 of 2 sessions recorded")  # old math session is not counted
 
     def test_csv_includes_old_and_new(self):
         self.client.post(reverse("track", args=[self.st.pk]), {"date": "2026-12-01"})

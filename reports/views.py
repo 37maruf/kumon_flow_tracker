@@ -8,7 +8,7 @@ from django.utils.dateparse import parse_date
 
 from students.models import Student
 from tracking.flows import FLOW, SUBJECT_LABELS
-from tracking.models import ClassSession, SessionActivity
+from tracking.models import SessionActivity
 
 from . import services
 
@@ -17,14 +17,9 @@ REPORT_TYPES = [("daily", "Daily"), ("weekly", "Weekly"), ("monthly", "Monthly")
 
 def report(request, pk):
     student = get_object_or_404(Student, pk=pk, is_active=True)
-    # Universal flow first; old Math/EFL records (before v1.2) stay viewable if this student has any.
-    legacy = set(
-        ClassSession.objects.filter(student=student).exclude(subject=FLOW).values_list("subject", flat=True)
-    )
-    subjects = [FLOW] + [s for s in ("math", "efl") if s in legacy]
-    subject = request.GET.get("subject")
-    if subject not in subjects:
-        subject = FLOW
+    # Reports cover the universal Kumon flow only. Old Math/EFL records stay in the database
+    # and in the CSV export, but are not shown here.
+    subject = FLOW
     rtype = request.GET.get("type", "weekly")
     if rtype not in dict(REPORT_TYPES):
         rtype = "weekly"
@@ -55,14 +50,12 @@ def report(request, pk):
         "rtype": rtype,
         "day": day,
         "data": data,
-        "toggles": [{"label": SUBJECT_LABELS[s], "active": s == subject, "url": url(subject=s)} for s in subjects]
-        if len(subjects) > 1
-        else None,
+        "toggles": None,
         "tabs": [{"label": label, "active": key == rtype, "url": url(type=key)} for key, label in REPORT_TYPES],
         "prev_url": url(date=data["prev"].isoformat()) if "prev" in data else None,
         "next_url": url(date=data["next"].isoformat()) if "next" in data else None,
         "track_url": f"{reverse('track', args=[student.pk])}?date={day.isoformat()}",
-        "is_legacy": subject != FLOW,
+        "is_legacy": False,
         "export_url": f"{reverse('export_csv')}?student={student.pk}",
     }
     return render(request, "reports/report.html", ctx)
