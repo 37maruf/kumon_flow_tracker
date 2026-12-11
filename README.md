@@ -31,6 +31,24 @@ Production data: run only `python manage.py seed_activities` (creates the 13 act
 templates) and do **not** run `seed_demo`. The tracker also creates them automatically the
 first time it opens, so a fresh deploy works even before this command is run.
 
+## Remove demo data / import real students
+
+Both commands show a preview first and change nothing until you add `--yes`.
+Run them from your machine with the production `DATABASE_URL` in `.env`.
+
+```bash
+python manage.py remove_demo_students          # preview the 8 seed_demo students
+python manage.py remove_demo_students --yes    # delete them and their sessions
+
+pip install openpyxl                           # only needed for Excel files
+python manage.py import_students students.xlsx         # preview names
+python manage.py import_students students.xlsx --yes   # add them
+```
+
+`import_students` finds the column whose header contains "name" (else column A); use
+`--column B` or `--column "Student Name"` and `--sheet Sheet2` to choose. Blank cells, numbers,
+names repeated in the file and names already on the site are skipped, so re-running is safe.
+
 ## Activity names / flows
 
 Edit `tracking/flows.py`, then `python manage.py seed_activities`. Old sessions keep the
